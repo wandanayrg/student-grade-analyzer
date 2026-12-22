@@ -94,9 +94,7 @@ student-grade-analyzer/
 ├── README.md
 │
 └── screenshots/
-    └── output1.png
-    └── output2.png
-    └── output3.png
+    
 ```
 
 ## 🖥️ Sample Output

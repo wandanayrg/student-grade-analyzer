@@ -1,16 +1,16 @@
 
-# =====================================================
+# ============================================================
 # STUDENT GRADE ANALYZER USING PYTHON
-# Module 01 - Week 1
-# =====================================================
+# MODULE 01 - WEEK 01
+# CALCULATION MODULE
+# ============================================================
 
-# Grade boundaries
 PASS_MARK = 40
 
 
-# -----------------------------------------------------
-# Function 1: Calculate Grade
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 1. Calculate Grade
+# ------------------------------------------------------------
 def calculate_grade(average):
 
     if average >= 85:
@@ -27,10 +27,13 @@ def calculate_grade(average):
         return "F"
 
 
-# -----------------------------------------------------
-# Function 2: Check Pass or Fail
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 2. Check Pass or Fail
+# ------------------------------------------------------------
 def check_status(marks):
+
+    if not marks:
+        return "NO MARKS"
 
     for mark in marks:
         if mark < PASS_MARK:
@@ -39,95 +42,116 @@ def check_status(marks):
     return "PASS"
 
 
-# -----------------------------------------------------
-# Function 3: Analyze Student Performance
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 3. Analyze Student
+# ------------------------------------------------------------
 def analyze_student(student):
 
     marks = list(student["marks"].values())
 
+    if not marks:
+        student["total"] = 0
+        student["average"] = 0
+        student["grade"] = "N/A"
+        student["status"] = "NO MARKS"
+
+        return student
+
     total = sum(marks)
     average = total / len(marks)
 
-    grade = calculate_grade(average)
-    status = check_status(marks)
-
     student["total"] = total
     student["average"] = average
-    student["grade"] = grade
-    student["status"] = status
+    student["grade"] = calculate_grade(average)
+    student["status"] = check_status(marks)
+
+    return student
 
 
-# -----------------------------------------------------
-# Function 4: Display Individual Student Report
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 4. Individual Student Report
+# ------------------------------------------------------------
 def display_student_report(student):
 
-    print("\n" + "=" * 50)
-    print("           STUDENT PERFORMANCE REPORT")
-    print("=" * 50)
+    analyze_student(student)
+
+    print("\n" + "=" * 55)
+    print("          STUDENT PERFORMANCE REPORT")
+    print("=" * 55)
 
     print(f"Student Name : {student['name']}")
     print(f"Student ID   : {student['id']}")
 
     print("\nSubject Marks")
-    print("-" * 50)
+    print("-" * 55)
 
     for subject, mark in student["marks"].items():
-        print(f"{subject:<25} : {mark:.2f}")
+        print(f"{subject:<35} : {mark:.2f}")
 
-    print("-" * 50)
+    print("-" * 55)
 
     print(f"Total Marks  : {student['total']:.2f}")
     print(f"Average      : {student['average']:.2f}")
     print(f"Grade        : {student['grade']}")
     print(f"Status       : {student['status']}")
 
-    print("=" * 50)
+    print("=" * 55)
 
 
-# -----------------------------------------------------
-# Function 5: Display Class Performance Report
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 5. Class Performance Report
+# ------------------------------------------------------------
 def display_class_report(students):
 
     print("\n" + "=" * 65)
     print("                 CLASS PERFORMANCE REPORT")
     print("=" * 65)
 
+    if not students:
+        print("No student records available.")
+        return
+
+    for student in students:
+        analyze_student(student)
+
     total_students = len(students)
 
     passed = sum(
-        1 for student in students
-        if student["status"] == "PASS"
+        1 for s in students
+        if s["status"] == "PASS"
     )
 
-    failed = total_students - passed
+    failed = sum(
+        1 for s in students
+        if s["status"] == "FAIL"
+    )
 
     class_average = sum(
-        student["average"] for student in students
+        s["average"] for s in students
     ) / total_students
 
-    highest_student = max(
-        students, key=lambda student: student["average"]
+    highest = max(
+        students,
+        key=lambda s: s["average"]
     )
 
-    lowest_student = min(
-        students, key=lambda student: student["average"]
+    lowest = min(
+        students,
+        key=lambda s: s["average"]
     )
 
     print(f"Total Students : {total_students}")
     print(f"Passed         : {passed}")
     print(f"Failed         : {failed}")
-    print(f"Class Average  : {class_average:.2f}")
+    print(f"Class Average  : {class_average:.2f}%")
 
     print("\nHighest Performer")
-    print(f"Name    : {highest_student['name']}")
-    print(f"Average : {highest_student['average']:.2f}")
+    print(f"Name    : {highest['name']}")
+    print(f"Average : {highest['average']:.2f}%")
 
     print("\nLowest Performer")
-    print(f"Name    : {lowest_student['name']}")
-    print(f"Average : {lowest_student['average']:.2f}")
+    print(f"Name    : {lowest['name']}")
+    print(f"Average : {lowest['average']:.2f}%")
 
     print("\nStudent Summary")
     print("-" * 65)
@@ -153,14 +177,15 @@ def display_class_report(students):
     print("=" * 65)
 
 
-# -----------------------------------------------------
-# Function 6: Get Valid Marks
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 6. Get Valid Mark
+# ------------------------------------------------------------
 def get_valid_mark(subject):
 
     while True:
 
         try:
+
             mark = float(
                 input(f"Enter marks for {subject} (0-100): ")
             )
@@ -168,58 +193,23 @@ def get_valid_mark(subject):
             if 0 <= mark <= 100:
                 return mark
 
-            print("Invalid marks! Enter a value between 0 and 100.")
+            print("Enter marks between 0 and 100.")
 
         except ValueError:
-            print("Invalid input! Please enter a number.")
+            print("Please enter a valid number.")
 
 
-# -----------------------------------------------------
-# Main Function
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# 7. Main Function - CLI Version
+# ------------------------------------------------------------
 def main():
 
     students = []
 
-    print("\n" + "=" * 50)
-    print("          STUDENT GRADE ANALYZER")
-    print("=" * 50)
+    print("\n" + "=" * 55)
+    print("             STUDENT GRADE ANALYZER")
+    print("=" * 55)
 
-    # Get number of subjects
-    while True:
-
-        try:
-            subject_count = int(
-                input("\nEnter number of subjects: ")
-            )
-
-            if subject_count > 0:
-                break
-
-            print("Please enter at least one subject.")
-
-        except ValueError:
-            print("Please enter a valid whole number.")
-
-    # Get subject names
-    subjects = []
-
-    print("\nEnter Subject Details")
-
-    for i in range(subject_count):
-
-        while True:
-            subject = input(
-                f"Enter subject {i + 1} name: "
-            ).strip()
-
-            if subject and subject not in subjects:
-                subjects.append(subject)
-                break
-
-            print("Subject name cannot be empty or duplicated.")
-
-    # Get number of students
     while True:
 
         try:
@@ -230,59 +220,64 @@ def main():
             if student_count > 0:
                 break
 
-            print("Please enter at least one student.")
+            print("Enter at least one student.")
 
         except ValueError:
-            print("Please enter a valid whole number.")
+            print("Enter a valid whole number.")
 
-    # Enter student details
     for i in range(student_count):
 
-        print("\n" + "-" * 50)
-        print(f"ENTER DETAILS FOR STUDENT {i + 1}")
-        print("-" * 50)
+        print("\n" + "-" * 55)
+        print(f"STUDENT {i + 1}")
+        print("-" * 55)
 
-        name = input("Enter student name: ").strip()
-        student_id = input("Enter student ID: ").strip()
+        name = input("Student name: ").strip()
+        student_id = input("Student ID: ").strip()
 
         marks = {}
 
-        # Enter marks for each subject
-        for subject in subjects:
+        while True:
 
-            mark = get_valid_mark(subject)
-            marks[subject] = mark
+            subject = input(
+                "Enter subject name (or DONE to finish): "
+            ).strip()
 
-        # Create student dictionary
+            if subject.upper() == "DONE":
+                break
+
+            if not subject:
+                print("Subject cannot be empty.")
+                continue
+
+            if any(s.lower() == subject.lower() for s in marks):
+                print("Subject already exists.")
+                continue
+
+            marks[subject] = get_valid_mark(subject)
+
         student = {
             "name": name,
             "id": student_id,
             "marks": marks
         }
 
-        # Analyze student
         analyze_student(student)
-
-        # Store student information
         students.append(student)
 
-        print(f"\nStudent {name} added successfully!")
+        print(f"{name} added successfully!")
 
-    # Display individual reports
-    print("\n\nINDIVIDUAL STUDENT REPORTS")
+    print("\nINDIVIDUAL STUDENT REPORTS")
 
     for student in students:
         display_student_report(student)
 
-    # Display overall class report
     display_class_report(students)
 
     print("\nThank you for using Student Grade Analyzer!")
-    print("Program completed successfully.")
 
 
-# -----------------------------------------------------
-# Program Execution
-# -----------------------------------------------------
+# ------------------------------------------------------------
+# PROGRAM EXECUTION
+# ------------------------------------------------------------
 if __name__ == "__main__":
     main()
